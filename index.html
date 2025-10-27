@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Jumlah Penduduk Kota Palembang 2024 — Interaktif</title>
+  <link rel="icon" href="https://palembang.go.id/uploads/arti_logo_palembang_95d02fd4ef.jpeg" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* Bagian ini mengatur tampilan dasar halaman: warna teks, jarak, dan latar belakang */
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 0; 
+      padding: 20px; 
+      color: #111;
+      position: relative;
+      min-height: 100vh;
+      background: transparent;
+    }
+
+    /* Variabel CSS: bisa digunakan ulang untuk atur latar belakang blur dan overlay */
+    :root {
+      --bg-url: url('https://images.unsplash.com/photo-1598675551183-1b091d43f99f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGFsZW1iYW5nfGVufDB8fDB8fHww&fm=jpg&q=60&w=3000');
+      --bg-blur: 2px;
+      --bg-overlay: 0.45;
+    }
+
+    /* Bagian ini mengatur Latar belakang blur penuh untuk mempercantik/membaguskan tampilan */
+    .bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 100vh;
+      background-image: var(--bg-url);
+      background-size: cover;
+      background-position: center center;
+      filter: blur(var(--bg-blur));
+      transform: scale(1.1); /* sedikit diperbesar agar efek blur lebih halus */
+      z-index: -2;
+    }
+
+    /* Bagian ini mengatur Overlay gelap agar teks lebih mudah dibaca di atas gambar */
+    .bg::after {
+      content:'';
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,var(--bg-overlay));
+      pointer-events:none;
+    }
+
+    /* Bagian ini mengatur Header halaman dan judul utama */
+    header {
+      position: relative;
+      text-align: center;
+      margin-bottom: 18px;
+      height: 50px;
+    }
+
+    /* Bagian ini mengaturJudul besar di tengah halaman */
+    h1 {
+      margin: 25px;
+      line-height: 1.2;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+      font-size: 2.5em;
+      font-weight: bold;
+    }
+
+    /* Bagian ini mengatur agar Logo Palembang di pojok kiri atas */
+    .logo {
+      position: absolute;
+      left: 50px;
+      top: 5%;
+      transform: translateY(-25%);
+      width: 100px;
+      height: auto;
+      z-index: 2;
+    }
+
+    /* Bagian ini mengatur Tombol-tombol interaktif di bagian atas */
+    .controls {
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:12px 0;
+    }
+
+    .controls input[type="search"] {
+      padding:6px; width:220px;
+    }
+
+    .controls button { 
+      padding:6px 10px; 
+      cursor:pointer;
+      background-color: rgba(255,255,255,0.9);
+      border: 1px solid #ddd;
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    .controls button:hover {
+      background-color: #3498db;
+      color: white;
+      border-color: #2980b9;
+    }
+
+    /* Bagian ini mengatur Grid dua kolom untuk menampilkan tabel dan grafik */
+    .grid {
+      display:grid; 
+      grid-template-columns: 1fr; 
+      gap:12px; 
+      max-width:1100px; 
+      margin:0 auto;
+    }
+
+    @media(min-width:900px){
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Bagian ini mengatur transparan untuk isi tabel dan grafik */
+    .card { 
+      background: rgba(255, 255, 255, 0.9); 
+      border: 1px solid rgba(224, 224, 224, 0.8); 
+      padding: 12px; 
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Bagian ini mengatur tampilan Tabel data penduduk Palembanh */
+    table { width:100%; border-collapse:collapse; font-size:0.95rem; }
+    th, td { padding:8px; border:1px solid #ddd; text-align:center; }
+    th { background:#ffffff; cursor:pointer; user-select:none; }
+    .small { font-size:0.85rem; color:#555; }
+
+    /* Bagian ini mengatur Tampilan modal (pop-up) untuk peta dan infografis */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background-color: rgba(255,255,255,0.95);
+      margin: 5% auto;
+      padding: 20px;
+      width: 80%;
+      max-width: 800px;
+      border-radius: 8px;
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+
+    .close {
+      color: #666;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover { color: #000; }
+
+    .info-content {
+      padding: 15px;
+      line-height: 1.6;
+    }
+
+    /* Judul dalam modal */
+    .info-content h3 {
+      color: #2c3e50;
+      margin-top: 20px;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 5px;
+    }
+  </style>
+  <!-- Bagian Chart.js yang digunakan untuk membuat grafik batang interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <!-- Bagian ini mengatur Gambar latar belakang blur -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- Bagian ini mengatur Header: bungkus logo & judul agar mudah disejajarkan di tengah -->
+  <header>
+    <img class="logo" src="https://upload.wikimedia.org/wikipedia/sco/6/64/Logo_Palembang.png?20160626020854" alt="Logo" />
+    <h1>JUMLAH PENDUDUK KOTA PALEMBANG TAHUN 2024</h1>
+  </header>
+
+  <!-- Bagian yang mengatur Tombol interaksi tampilan  -->
+  <div class="controls">
+    <input id="search" type="search" placeholder="Cari kelompok umur..." />
+    <button id="showMale">Tampilkan Laki-laki</button>
+    <button id="showFemale">Tampilkan Perempuan</button>
+    <button id="showTotal">Tampilkan Total</button>
+    <button id="showMap">Peta Administratif</button>
+    <button id="showInfo">Infografis Palembang</button>
+  </div>
+
+  <!-- Bagian yang mengatur Peta administratif -->
+  <div id="mapModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Peta Administratif Kota Palembang</h2>
+      <img src="https://petatematikindo.wordpress.com/wp-content/uploads/2015/02/administrasi-kota-palembang-a1.jpg?w=768" 
+           alt="Peta Administratif Palembang" style="width:100%; max-width:800px; height:auto;">
+    </div>
+  </div>
+
+  <!-- Bagian yang mengatur Infografis Kota Palembang -->
+  <div id="infoModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Infografis Kota Palembang</h2>
+      <div class="info-content">
+        <h3>Sekilas Palembang</h3>
+        <p>Palembang adalah ibu kota Provinsi Sumatera Selatan dan dikenal sebagai kota tertua di Indonesia sejak masa Kerajaan Sriwijaya pada abad ke-7. Kota ini terletak di tepi Sungai Musi dengan ikon utamanya Jembatan Ampera yang menghubungkan Seberang Ulu dan Seberang Ilir. Palembang terkenal dengan kuliner khasnya, pempek, serta pernah menjadi tuan rumah Asian Games 2018. Kini, Palembang berkembang sebagai pusat perdagangan, pendidikan, dan pariwisata di Sumatera bagian selatan.</p>
+        
+        <h3>Fakta Demografis</h3>
+        <ul>
+          <li>Total Penduduk: 1.772.492 jiwa (2024)</li>
+          <li>Kepadatan: 4.944 jiwa/km²</li>
+          <li>Rasio Gender: 1,002 (Laki-laki/Perempuan)</li>
+        </ul>
+        
+        <h3>Pembagian Administratif</h3>
+        <ul>
+          <li>18 Kecamatan</li>
+          <li>107 Kelurahan</li>
+        </ul>
+
+        <h3>Potensi Ekonomi</h3>
+        <ul>
+          <li>Pusat perdagangan dan industri Sumatera Selatan</li>
+          <li>Penghasil pempek dan kuliner khas</li>
+          <li>Memiliki Jembatan Ampera sebagai ikon kota</li>
+          <li>Kota terbesar kedua di Sumatera</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bagian yang mengatur Grid berisi tabel dan grafik -->
+  <div class="grid">
+    <div class="card">
+      <h3 class="small">Tabel Data</h3>
+      <div style="overflow:auto; max-height:420px">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th data-key="group">Kelompok Umur</th>
+              <th data-key="male">Laki-Laki</th>
+              <th data-key="female">Perempuan</th>
+              <th data-key="total">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="small">Grafik</h3>
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Data dalam format CSV yang akan ditampilkan
+    const csv = `Kelompok Umur,Penduduk (Laki-Laki) (Ribu),Penduduk (Perempuan) (Ribu),Penduduk (Laki-Laki + Perempuan) (Ribu)
+1-4,69606,64594,134200
+5-9,84477,78446,162923
+10-14,83659,78175,161834
+15-19,65335,63154,128489
+20-24,71223,68875,140098
+25-29,70148,69076,139224
+30-34,70283,68650,138933
+35-39,72796,71301,144097
+40-44,68796,67343,136139
+45-49,56408,57380,113788
+50-54,48205,51874,100079
+55-59,39667,44707,84374
+60-64,32510,38127,70637
+65-69,25436,27810,53246
+70-74,15071,16384,31455
+75+,13481,19495,32976
+Jumlah/Total,887101,885391,1772492`;
+
+    // Fungsinya untuk memecah data CSV menjadi array JavaScript
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      lines.shift(); // hapus header
+      return lines.map(line => {
+        const cols = line.split(',');
+        return {
+          group: cols[0],
+          male: +cols[1],
+          female: +cols[2],
+          total: +cols[3]
+        };
+      });
+    }
+
+    // Bagian yang fungsinya menyimpan hasil parsing CSV
+    const data = parseCSV(csv);
+
+    // Variabel untuk kontrol tampilan tabel dan grafik
+    let currentKey = 'total';
+    let sortKey = null;
+    let sortAsc = true;
+
+    const tbody = document.querySelector('#dataTable tbody');
+    const search = document.getElementById('search');
+    const chartCtx = document.getElementById('chart').getContext('2d');
+    let myChart = null;
+
+    // Fungsi untuk menampilkan tabel data di halaman
+    function renderTable(rows) {
+      tbody.innerHTML = '';
+      for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="text-align:left">${r.group}</td>
+                        <td>${r.male.toLocaleString('id')}</td>
+                        <td>${r.female.toLocaleString('id')}</td>
+                        <td>${r.total.toLocaleString('id')}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Bagian ini berfungsi untuk pencarian dan pengurutan
+    function filteredSortedData() {
+      const qRaw = search.value.trim();
+      const q = qRaw.toLowerCase();
+
+      if (qRaw === '') {
+        const all = data.slice();
+        if (sortKey) {
+          all.sort((a,b) => (a[sortKey] - b[sortKey]) * (sortAsc ? 1 : -1));
+        }
+        return all;
+      }
+
+      // Jika pengguna mengetik angka lengkap (mis. "2", "75"),
+      // interpretasikan sebagai pengecekan apakah angka itu berada dalam rentang kelompok umur.
+      if (/^\d+$/.test(qRaw)) {
+        const num = parseInt(qRaw, 10);
+        let rows = data.filter(r => {
+          const label = r.group.trim();
+          // abaikan baris total atau non-range
+          if (/jumlah|total/i.test(label)) return false;
+
+          // kasus: rentang seperti "1-4"
+          if (label.includes('-')) {
+            const parts = label.split('-').map(s => s.replace('+','').trim());
+            const start = parseInt(parts[0], 10);
+            const endPart = label.split('-')[1].trim();
+            const end = endPart.includes('+') ? Infinity : parseInt(endPart, 10);
+            if (!isNaN(start) && !isNaN(end)) return num >= start && num <= end;
+          }
+
+          // kasus: plus seperti "75+" atau label yang berakhiran +
+          if (label.endsWith('+')) {
+            const start = parseInt(label, 10);
+            if (!isNaN(start)) return num >= start;
+          }
+
+          // jika label mengandung angka yang sama (mis. "20-24"),
+          // jangan cocok kecuali rentang mengizinkan — jadi kembalikan false
+          return false;
+        });
+
+        if (sortKey) rows.sort((a,b) => (a[sortKey] - b[sortKey]) * (sortAsc ? 1 : -1));
+        return rows;
+      }
+
+      // Jika bukan angka, lakukan pencarian teks biasa pada label kelompok umur
+      let rows = data.filter(r => r.group.toLowerCase().includes(q));
+      if (sortKey) rows.sort((a,b) => (a[sortKey] - b[sortKey]) * (sortAsc ? 1 : -1));
+      return rows;
+    }
+
+    // Fungsinya untuk membuat grafik dengan Chart.js
+    function renderChart(key) {
+      const labels = data.map(d => d.group);
+      const vals = data.map(d => d[key]);
+      const datasets = [{
+        label: key === 'male' ? 'Laki-Laki' : key === 'female' ? 'Perempuan' : 'Jumlah',
+        data: vals,
+        backgroundColor: key === 'male' ? 'rgba(54,162,235,0.6)' : key === 'female' ? 'rgba(255,99,132,0.6)' : 'rgba(75,192,192,0.6)'
+      }];
+      if (myChart) myChart.destroy();
+      myChart = new Chart(chartCtx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive:true,
+          plugins: { legend:{display:true} },
+          scales: { y: { beginAtZero:true } }
+        }
+      });
+    }
+
+    // Bagian ini berfungsi untuk render awal tabel dan grafik total penduduk
+    renderTable(data);
+    renderChart(currentKey);
+
+    // Bagian ini berfungsi untuk tombol filter untuk laki-laki, perempuan, dan total
+    document.getElementById('showMale').addEventListener('click', () => { currentKey='male'; renderChart('male') });
+    document.getElementById('showFemale').addEventListener('click', () => { currentKey='female'; renderChart('female') });
+    document.getElementById('showTotal').addEventListener('click', () => { currentKey='total'; renderChart('total') });
+
+    // Bagian ini berfungsi dalam pencarian langsung di tabel
+    search.addEventListener('input', () => renderTable(filteredSortedData()));
+
+    // Bagian tombol, Klik header tabel dalam mengurutkan kolom
+    document.querySelectorAll('#dataTable th').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.key;
+        if (!key) return;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = true; }
+        renderTable(filteredSortedData());
+      });
+    });
+
+    // Bagian Modal: buka dan tutup pop-up info dan peta
+    const mapModal = document.getElementById('mapModal');
+    const infoModal = document.getElementById('infoModal');
+    const mapBtn = document.getElementById('showMap');
+    const infoBtn = document.getElementById('showInfo');
+    const closeButtons = document.getElementsByClassName('close');
+
+    mapBtn.addEventListener('click', () => { mapModal.style.display = 'block'; });
+    infoBtn.addEventListener('click', () => { infoModal.style.display = 'block'; });
+
+    Array.from(closeButtons).forEach(button => {
+      button.addEventListener('click', () => {
+        mapModal.style.display = 'none';
+        infoModal.style.display = 'none';
+      });
+    });
+
+    window.addEventListener('click', (event) => {
+      if (event.target === mapModal) mapModal.style.display = 'none';
+      if (event.target === infoModal) infoModal.style.display = 'none';
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        mapModal.style.display = 'none';
+        infoModal.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
